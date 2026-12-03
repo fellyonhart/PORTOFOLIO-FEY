@@ -35,6 +35,28 @@ export default function Navbar({ socials }: NavbarProps) {
   }, [pathname])
 
   useEffect(() => {
+    if (!menuOpen) return
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) setMenuOpen(false)
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('resize', handleResize)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('resize', handleResize)
+    }
+  }, [menuOpen])
+
+  useEffect(() => {
     const handleScroll = () => {
       setCompactNavVisible(window.innerWidth >= 1024 && window.scrollY > 96)
     }
@@ -198,7 +220,10 @@ export default function Navbar({ socials }: NavbarProps) {
 
       {/* Mobile drawer */}
       <div
-        className={`fixed inset-0 z-40 transition-all duration-300 lg:hidden ${
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile navigation"
+        className={`fixed inset-0 z-[70] transition-all duration-300 lg:hidden ${
           menuOpen ? 'visible opacity-100' : 'invisible opacity-0'
         }`}
       >
@@ -207,7 +232,7 @@ export default function Navbar({ socials }: NavbarProps) {
           onClick={() => setMenuOpen(false)}
         />
         <div
-          className={`absolute right-0 top-0 h-full w-72 border-l border-line bg-bg transition-transform duration-300 ${
+          className={`absolute right-0 top-0 h-[100dvh] w-[min(18rem,calc(100vw-2.5rem))] border-l border-line bg-bg transition-transform duration-300 ${
             menuOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
