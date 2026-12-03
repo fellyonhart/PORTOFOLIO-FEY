@@ -2,8 +2,11 @@ import Link from 'next/link'
 import GreetingHand from '@/components/common/GreetingHand'
 import WallBreakGame from '@/components/common/WallBreakGame'
 import { profile } from '@/data/profile'
+import { socials } from '@/data/socials'
 
 export default function Home() {
+  const whatsapp = socials.find((social) => social.name === 'WhatsApp')
+
   return (
     <section className="relative grid min-h-[calc(100svh-8rem)] w-full grid-cols-1 items-center gap-10 px-2 py-12 sm:px-6 md:grid-cols-[minmax(0,1.15fr)_minmax(260px,0.85fr)] md:gap-8 md:px-10 lg:px-12">
       <div className="relative z-10 flex max-w-2xl flex-col gap-6">
@@ -34,6 +37,17 @@ export default function Home() {
         </p>
 
         <div className="flex flex-wrap gap-3">
+          {whatsapp?.href && (
+            <a
+              href={whatsapp.href}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-2 rounded-xl border border-gold bg-gold px-4 py-3 text-bg shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:bg-transparent hover:text-gold"
+            >
+              <i className="fa-brands fa-whatsapp text-sm" aria-hidden="true" />
+              <span className="text-sm font-semibold">Start a project</span>
+            </a>
+          )}
           <Link
             href="/resume"
             aria-label="View resume"
@@ -52,6 +66,9 @@ export default function Home() {
             </span>
           </Link>
         </div>
+        <p className="text-xs text-muted">
+          Have a website idea? Let&apos;s talk about bringing it to life.
+        </p>
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-sm md:max-w-none">

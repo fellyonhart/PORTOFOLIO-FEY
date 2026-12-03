@@ -25,10 +25,9 @@ export default function Contact() {
         {profile.headings.contact}
       </h1>
       <p className="mb-10 text-sm leading-relaxed text-muted md:text-base">
-        I&apos;m currently open to new opportunities — full-time, freelance, or
-        interesting collaborations. My inbox is always open. Whether you have a
-        question or just want to say hi, I&apos;ll do my best to get back to
-        you.
+        Looking for a developer to build or improve your website? I&apos;m open
+        to freelance projects and collaborations. Tell me what you have in mind
+        and I&apos;ll get back to you.
       </p>
 
       {/* Say Hello CTA */}

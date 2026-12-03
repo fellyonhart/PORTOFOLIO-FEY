@@ -15,6 +15,11 @@ export const socials: Social[] = [
     content: '@numblessyy',
   },
   {
+    name: 'WhatsApp',
+    href: 'https://wa.me/625117205094?text=Hi%20Fitra%2C%20I%27d%20like%20to%20discuss%20a%20website%20project.',
+    content: 'Discuss a website project',
+  },
+  {
     name: 'Twitter',
   },
   {

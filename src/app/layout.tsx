@@ -26,7 +26,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
   title: `${profile.name} | Portfolio`,
-  description: `${profile.name} — Software Developer and PPLG student from Indonesia.`,
+  description: `${profile.name} is a web developer in Indonesia. Explore selected work and get in touch about your website project.`,
   keywords: ['Fitra Pradipta', 'software developer', 'full-stack developer', 'PPLG', 'Indonesia'],
   authors: [{ name: profile.name }],
   openGraph: {
