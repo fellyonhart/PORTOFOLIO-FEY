@@ -8,9 +8,11 @@ export const profile: Profile = {
   location: 'Indonesia',
   startYear: 2025,
   introduction: [
-    { text: 'PPLG student and ' },
-    { text: 'software developer', emphasis: true },
-    { text: ' based in Indonesia. I build accessible, responsive web experiences and enjoy turning ideas into practical products with clean code.' },
+    { text: 'I build ' },
+    { text: 'fast, responsive websites and web apps', emphasis: true },
+    {
+      text: ' for small businesses and personal brands, from landing pages to custom tools, using Next.js, React, and TypeScript.',
+    },
   ],
   biography: [
     [
@@ -19,17 +21,17 @@ export const profile: Profile = {
       { text: ' who focuses on software and web development. I learn by building complete projects, starting from interface design and implementation through to testing and deployment.' },
     ],
   ],
-  actions: { about: 'See More About Me' },
+  actions: { about: 'About Me' },
   repository: {
     name: 'feylxs',
     href: 'https://github.com/feylxs',
   },
   headings: {
-    about: "it's More About Me.",
+    about: 'More About Me',
     experience: 'My Experience',
-    skills: 'Tech Stack That I Use.',
+    skills: 'Tech Stack That I Use',
     education: 'My Education',
-    projects: "it's My Projects.",
-    contact: 'Find Me On.',
+    projects: 'Selected Projects',
+    contact: 'Let’s Work Together',
   },
 }

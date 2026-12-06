@@ -1,0 +1,670 @@
+/* ============================================================
+   Light effects + clearer interactive wall
+   Imported after globals.css, so these rules override the base ones.
+   ============================================================ */
+
+:root {
+  --spot-color: rgba(238, 229, 201, 0.13);
+  --ray-color: rgba(238, 229, 201, 0.09);
+  --wall-glow: rgba(238, 224, 170, 0.22);
+}
+.light {
+  --spot-color: rgba(255, 252, 240, 0.7);
+  --ray-color: rgba(255, 255, 255, 0.55);
+  --wall-glow: rgba(190, 160, 80, 0.28);
+}
+
+/* ---------- Background light ---------- */
+
+/* Soft spotlight that follows the cursor (position set from JS) */
+.ambient-spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle 440px at var(--mx, 70%) var(--my, 28%),
+    var(--spot-color),
+    transparent 70%
+  );
+}
+
+/* Light rays falling from the top-left corner */
+.ambient-rays {
+  position: absolute;
+  top: -10vh;
+  left: -10vw;
+  width: 120vw;
+  height: 90vh;
+  background: conic-gradient(
+    from 118deg at 18% -12%,
+    transparent 0deg,
+    var(--ray-color) 5deg,
+    transparent 11deg,
+    transparent 17deg,
+    var(--ray-color) 22deg,
+    transparent 29deg,
+    transparent 36deg,
+    var(--ray-color) 40deg,
+    transparent 47deg,
+    transparent 360deg
+  );
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
+  filter: blur(14px);
+  transform-origin: 18% -12%;
+  animation: ambient-rays 16s ease-in-out alternate infinite;
+}
+
+/* ---------- Wall: visible frame, light leaking through ---------- */
+
+.wall-surface {
+  border-radius: 1.25rem;
+  background-color: color-mix(in srgb, var(--bg-2) 94%, transparent);
+  background-image:
+    radial-gradient(ellipse at 50% 46%, var(--wall-glow), transparent 62%),
+    linear-gradient(
+      90deg,
+      transparent 32.8%,
+      var(--line) 33.33%,
+      transparent 33.8%,
+      transparent 66.1%,
+      var(--line) 66.66%,
+      transparent 67.2%
+    ),
+    linear-gradient(
+      0deg,
+      transparent 24.5%,
+      var(--line) 25%,
+      transparent 25.5%,
+      transparent 49.5%,
+      var(--line) 50%,
+      transparent 50.5%,
+      transparent 74.5%,
+      var(--line) 75%,
+      transparent 75.5%
+    ),
+    linear-gradient(135deg, rgba(232, 228, 216, 0.08), transparent 45%);
+  background-position: center;
+  background-size: 100% 100%;
+  -webkit-mask-image: none;
+  mask-image: none;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    inset 0 0 48px rgba(0, 0, 0, 0.28),
+    0 0 26px color-mix(in srgb, var(--gold) 14%, transparent);
+  transition:
+    opacity 450ms ease,
+    transform 600ms cubic-bezier(0.22, 0.72, 0.28, 1),
+    filter 400ms ease,
+    box-shadow 300ms ease;
+}
+.wall-game:not(.is-broken) .wall-surface {
+  animation: wall-breathe 3.6s ease-in-out infinite;
+}
+
+/* Light sweep across the wall every few seconds */
+.wall-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(255, 246, 214, 0.26) 50%,
+    transparent 62%
+  );
+  transform: translateX(-120%);
+  animation: wall-sheen 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Hover: the wall lights up so it reads as clickable */
+.wall-game:not(.is-broken):hover .wall-surface {
+  filter: brightness(1.14);
+  box-shadow:
+    inset 0 0 0 1px var(--gold),
+    inset 0 0 48px rgba(0, 0, 0, 0.2),
+    0 0 38px color-mix(in srgb, var(--gold) 38%, transparent);
+}
+
+/* Slash cursor over the wall */
+.wall-game .wall-hit-area {
+  cursor:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M5 27 27 5' stroke='%23151512' stroke-width='5' stroke-linecap='round'/><path d='M5 27 27 5' stroke='%23eee5c9' stroke-width='2.5' stroke-linecap='round'/></svg>")
+      16 16,
+    crosshair !important;
+}
+
+/* Cracks glow like light is shining through */
+.wall-cracks {
+  stroke: var(--gold-deep);
+  stroke-width: 1;
+  filter: drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 8px var(--gold));
+}
+
+/* Prompt pulses to invite a click */
+.wall-game-prompt {
+  align-items: center;
+  border-color: var(--gold);
+  animation: wall-hint 2.2s ease-in-out infinite;
+}
+.wall-game-prompt i {
+  color: var(--gold);
+}
+
+/* Orientation of the slash follows the swipe direction */
+.wall-slash {
+  transform: translate(-50%, -50%) rotate(var(--slash-angle, -8deg));
+}
+
+/* Flash where the wall was hit */
+.wall-impact {
+  position: absolute;
+  z-index: 14;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 244, 208, 0.75),
+    rgba(202, 187, 142, 0.25) 40%,
+    transparent 70%
+  );
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: wall-impact 380ms ease-out both;
+}
+
+/* Debris matches the rounded wall */
+.wall-debris span {
+  border-radius: 1.25rem;
+}
+
+/* ---------- Journey timeline ---------- */
+
+.journey-sequence {
+  --journey-progress: 0;
+  position: relative;
+  display: grid;
+  gap: 2rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2rem 0;
+  list-style: none;
+}
+.journey-sequence::before,
+.journey-sequence::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  content: '';
+  transform: translateX(-50%);
+}
+.journey-sequence::before {
+  background: var(--line);
+}
+.journey-sequence::after {
+  background: var(--gold);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--gold) 45%, transparent);
+  transform: translateX(-50%) scaleY(var(--journey-progress));
+  transform-origin: top;
+}
+.journey-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-height: 22rem;
+  grid-template-columns: minmax(0, 1fr) clamp(3.5rem, 9vw, 6rem) minmax(0, 1fr);
+  align-items: center;
+}
+.journey-folder-slot,
+.journey-detail-slot {
+  min-width: 0;
+}
+.journey-node--left .journey-folder-slot {
+  grid-column: 1;
+}
+.journey-node--left .journey-heart {
+  grid-column: 2;
+}
+.journey-node--left .journey-detail-slot {
+  grid-column: 3;
+}
+.journey-node--right .journey-folder-slot {
+  grid-column: 3;
+}
+.journey-node--right .journey-heart {
+  grid-column: 2;
+}
+.journey-node--right .journey-detail-slot {
+  grid-column: 1;
+  grid-row: 1;
+}
+.journey-folder-slot {
+  position: relative;
+  padding: 1rem;
+}
+.journey-folder-slot::after {
+  position: absolute;
+  top: 50%;
+  width: 1.25rem;
+  height: 1px;
+  background: var(--line);
+  content: '';
+}
+.journey-node--left .journey-folder-slot::after {
+  right: -0.5rem;
+}
+.journey-node--right .journey-folder-slot::after {
+  left: -0.5rem;
+}
+.journey-folder {
+  position: relative;
+  margin-top: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--bg-2) 94%, transparent);
+  box-shadow: var(--shadow-soft);
+  transition:
+    border-color 220ms ease,
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+.journey-folder:hover,
+.journey-folder:focus-within {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--gold) 60%, var(--line));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+.journey-folder-tab {
+  position: absolute;
+  top: -0.75rem;
+  left: 1rem;
+  width: 5.5rem;
+  height: 0.8rem;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 0.45rem 0.45rem 0 0;
+  background: var(--bg-2);
+}
+.journey-folder-button {
+  display: flex;
+  width: 100%;
+  min-height: 10.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  padding: 1rem;
+  color: var(--ink);
+  text-align: left;
+}
+.journey-folder-meta,
+.journey-folder-action {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.journey-folder-title {
+  font-size: clamp(1.25rem, 2.5vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.journey-folder-action span {
+  color: var(--gold);
+  font-size: 1.15rem;
+}
+.journey-heart {
+  z-index: 2;
+  display: flex;
+  width: max-content;
+  justify-self: center;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  padding: 0.55rem;
+}
+.journey-heart-art {
+  display: grid;
+  grid-template-columns: repeat(7, 5px);
+  gap: 2px;
+  animation: pixel-heartbeat 1.3s steps(2, end) infinite;
+}
+.journey-heart-pixel {
+  width: 5px;
+  height: 5px;
+}
+.journey-heart-pixel.is-filled {
+  background: #e56b66;
+  box-shadow: 0 0 5px rgba(229, 107, 102, 0.35);
+}
+.journey-detail-slot {
+  padding: 1rem;
+}
+.journey-detail-prompt {
+  max-width: 18rem;
+  margin: 0 auto;
+  border: 1px dashed var(--line);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  text-align: center;
+}
+.journey-detail {
+  overflow: hidden;
+  max-width: 22rem;
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
+  animation: journey-detail-enter 380ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+.journey-photo-frame {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--bg-3);
+}
+.journey-photo-placeholder {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background:
+    linear-gradient(
+      135deg,
+      transparent 49.8%,
+      var(--line-2) 50%,
+      transparent 50.2%
+    ),
+    linear-gradient(
+      45deg,
+      transparent 49.8%,
+      var(--line-2) 50%,
+      transparent 50.2%
+    ),
+    var(--bg-2);
+  padding: 1rem;
+  color: var(--muted);
+  text-align: center;
+}
+.journey-photo-placeholder span {
+  color: var(--gold);
+  font-size: 2rem;
+}
+.journey-photo-placeholder p {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.journey-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.journey-detail-copy {
+  padding: 1rem;
+}
+.journey-detail-date {
+  margin-bottom: 0.4rem;
+  color: var(--gold);
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.journey-detail-copy h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.journey-detail-copy > p:last-child {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+@keyframes pixel-heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.12);
+  }
+  45% {
+    transform: scale(1);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+}
+@keyframes journey-detail-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 639px) {
+  .journey-node {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    padding-bottom: 2rem;
+  }
+  .journey-node--left .journey-folder-slot,
+  .journey-node--right .journey-folder-slot {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 0.5rem;
+  }
+  .journey-node--left .journey-heart,
+  .journey-node--right .journey-heart {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 0.25rem;
+  }
+  .journey-node--left .journey-detail-slot,
+  .journey-node--right .journey-detail-slot {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 0.5rem;
+  }
+  .journey-detail-slot:not(.is-open) {
+    display: none;
+  }
+  .journey-folder-button {
+    min-height: 9rem;
+    padding: 0.75rem;
+  }
+  .journey-folder-meta,
+  .journey-folder-action {
+    font-size: 0.55rem;
+    letter-spacing: 0.06em;
+  }
+  .journey-detail {
+    max-width: 30rem;
+  }
+}
+
+/* ---------- Click-to-open work folders ---------- */
+
+.work-folders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.work-folder {
+  position: relative;
+  margin-top: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--bg-2) 94%, transparent);
+  box-shadow: var(--shadow-soft);
+  transition:
+    border-color 220ms ease,
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+.work-folder:hover,
+.work-folder:focus-within {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--gold) 60%, var(--line));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+.work-folder-tab {
+  position: absolute;
+  top: -0.75rem;
+  left: 1rem;
+  width: 5.5rem;
+  height: 0.8rem;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 0.45rem 0.45rem 0 0;
+  background: var(--bg-2);
+}
+.work-folder-button {
+  display: grid;
+  width: 100%;
+  min-height: 7rem;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  padding: 1rem;
+  color: var(--ink);
+  text-align: left;
+}
+.work-folder-number,
+.work-folder-action {
+  color: var(--gold);
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+}
+.work-folder-title {
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  font-weight: 700;
+}
+.work-folder-detail {
+  border-top: 1px solid var(--line-2);
+  padding: 1rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.work-folder-detail:not([hidden]) {
+  animation: journey-detail-enter 300ms ease both;
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes ambient-rays {
+  from {
+    transform: rotate(-2.5deg);
+    opacity: 0.8;
+  }
+  to {
+    transform: rotate(2.5deg);
+    opacity: 1;
+  }
+}
+@keyframes wall-breathe {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      inset 0 0 48px rgba(0, 0, 0, 0.28),
+      0 0 22px color-mix(in srgb, var(--gold) 12%, transparent);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      inset 0 0 48px rgba(0, 0, 0, 0.28),
+      0 0 36px color-mix(in srgb, var(--gold) 26%, transparent);
+  }
+}
+@keyframes wall-sheen {
+  0%,
+  55% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+@keyframes wall-hint {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+@keyframes wall-impact {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-rays,
+  .wall-game:not(.is-broken) .wall-surface,
+  .wall-surface::after,
+  .wall-game-prompt {
+    animation: none;
+  }
+  .wall-impact {
+    display: none;
+  }
+  .journey-sequence::after {
+    transform: translateX(-50%) scaleY(1);
+    transition: none;
+  }
+  .journey-heart-art,
+  .journey-detail {
+    animation: none;
+  }
+  .journey-folder,
+  .work-folder {
+    transition: none;
+  }
+  .work-folder-detail:not([hidden]) {
+    animation: none;
+  }
+}

@@ -1,13 +1,15 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import PortfolioCharacter from '@/components/common/PortfolioCharacter'
 
 export default function WallBreakGame() {
   const [strikes, setStrikes] = useState(0)
-  const [slash, setSlash] = useState({ id: 0, x: 50, y: 45 })
+  const [slash, setSlash] = useState({ id: 0, x: 50, y: 45, angle: -8 })
   const [wallStrength, setWallStrength] = useState(6)
   const [character3DEnabled, setCharacter3DEnabled] = useState(true)
+  const swipeStart = useRef<{ x: number; y: number } | null>(null)
   const isBroken = strikes >= wallStrength
 
   useEffect(() => {
@@ -27,28 +29,54 @@ export default function WallBreakGame() {
     )
   }, [character3DEnabled])
 
+  const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+    swipeStart.current = { x: event.clientX, y: event.clientY }
+  }
+
   const handleStrike = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (isBroken) return
 
     const bounds = event.currentTarget.getBoundingClientRect()
-    const x = event.clientX
-      ? ((event.clientX - bounds.left) / bounds.width) * 100
-      : 50
-    const y = event.clientY
-      ? ((event.clientY - bounds.top) / bounds.height) * 100
-      : 45
+    const start = swipeStart.current
+    swipeStart.current = null
+
+    // Tap: slight random tilt. Swipe: follow the swipe direction.
+    let angle = Math.random() * 16 - 12
+    let pointX = event.clientX
+    let pointY = event.clientY
+
+    if (start && event.clientX) {
+      const dx = event.clientX - start.x
+      const dy = event.clientY - start.y
+      if (Math.hypot(dx, dy) > 24) {
+        let theta = (Math.atan2(dy, dx) * 180) / Math.PI
+        if (theta > 90) theta -= 180
+        if (theta < -90) theta += 180
+        angle = theta + 16.6 // cancel the slope already drawn in the SVG path
+        pointX = (start.x + event.clientX) / 2
+        pointY = (start.y + event.clientY) / 2
+      }
+    }
+
+    const x = pointX ? ((pointX - bounds.left) / bounds.width) * 100 : 50
+    const y = pointY ? ((pointY - bounds.top) / bounds.height) * 100 : 45
+
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(12)
+    }
 
     setSlash({
       id: slash.id + 1,
       x: Math.min(90, Math.max(10, x)),
       y: Math.min(90, Math.max(10, y)),
+      angle,
     })
     setStrikes((count) => Math.min(count + 1, wallStrength))
   }
 
   const reset = () => {
     setStrikes(0)
-    setSlash({ id: 0, x: 50, y: 45 })
+    setSlash({ id: 0, x: 50, y: 45, angle: -8 })
     setWallStrength(Math.floor(Math.random() * 11) + 2)
   }
 
@@ -65,11 +93,12 @@ export default function WallBreakGame() {
       aria-label="Interactive wall"
     >
       <div className="wall-reveal" aria-hidden={!isBroken}>
-        {isBroken && character3DEnabled && (
-          <PortfolioCharacter />
-        )}
+        {isBroken && character3DEnabled && <PortfolioCharacter />}
         {isBroken && !character3DEnabled && (
-          <div className="wall-reveal-fallback" aria-label="Original character portrait">
+          <div
+            className="wall-reveal-fallback"
+            aria-label="Original character portrait"
+          >
             <span>PORTFOLIO</span>
             <strong>3D</strong>
           </div>
@@ -108,27 +137,45 @@ export default function WallBreakGame() {
       {!isBroken && (
         <button
           type="button"
+          onPointerDown={handlePointerDown}
           onClick={handleStrike}
           aria-label={`Slash the wall, ${strikes} of ${wallStrength} strikes`}
           className="wall-hit-area absolute inset-0 z-10 flex flex-col items-center justify-between p-6 text-center"
         >
           <span className="wall-game-label">SEALED AREA</span>
           <span className="wall-game-prompt">
-            Tap to slash the wall
+            <span className="flex items-center gap-2">
+              <i className="fa-solid fa-hand-pointer" aria-hidden="true" />
+              {strikes === 0 ? 'Tap, click, or swipe to slash' : 'Keep slashing…'}
+            </span>
           </span>
         </button>
       )}
 
       {slash.id > 0 && !isBroken && (
-        <svg
-          key={slash.id}
-          className="wall-slash"
-          style={{ left: `${slash.x}%`, top: `${slash.y}%` }}
-          viewBox="0 0 120 48"
-          aria-hidden="true"
-        >
-          <path d="M5 40 112 8" />
-        </svg>
+        <>
+          <span
+            key={`impact-${slash.id}`}
+            className="wall-impact"
+            style={{ left: `${slash.x}%`, top: `${slash.y}%` }}
+            aria-hidden="true"
+          />
+          <svg
+            key={slash.id}
+            className="wall-slash"
+            style={
+              {
+                left: `${slash.x}%`,
+                top: `${slash.y}%`,
+                '--slash-angle': `${slash.angle}deg`,
+              } as CSSProperties
+            }
+            viewBox="0 0 120 48"
+            aria-hidden="true"
+          >
+            <path d="M5 40 112 8" />
+          </svg>
+        </>
       )}
 
       {isBroken && (

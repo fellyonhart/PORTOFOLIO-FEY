@@ -39,3 +39,6 @@ next-env.d.ts
 
 # Local music files; only distribute tracks with permission
 /public/music/
+.aider*
+
+agent.md

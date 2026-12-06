@@ -1,17 +1,18 @@
 import type { Metadata } from 'next'
 import { Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
+import './effects.css'
 import Navbar from '@/components/Navbar'
 import AmbientBackground from '@/components/AmbientBackground'
 import { Settings } from '@/components/common/Settings'
 import { ThemeProvider } from '@/provider/themesProvider'
 import LoadingScreenWrapper from '@/components/common/LoadingScreenWrapper'
-import CommandPalette from '@/components/common/CommandPalette'
 import RandomMusicPlayer from '@/components/common/RandomMusicPlayer'
 import GithubStar from '@/components/common/GithubStar'
 import SectionRevealObserver from '@/components/common/SectionRevealObserver'
 import PageTransitions from '@/components/common/PageTransitions'
 import NextPageLink from '@/components/common/NextPageLink'
+import TargetCursor from '@/components/common/TargetCursor'
 import { MusicProvider } from '@/contexts/MusicContext'
 import { profile } from '@/data/profile'
 import { socials } from '@/data/socials'
@@ -23,24 +24,46 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   variable: '--font-inter', // pakai variable yang sama supaya CSS tetap work
 })
 
+// Domain produksi sebagai fallback supaya OG image tidak mengarah ke localhost
+// kalau NEXT_PUBLIC_SITE_URL belum di-set di Vercel.
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.NODE_ENV === 'production'
+    ? 'https://feyy.my.id'
+    : 'http://localhost:3000')
+
+const siteTitle = `Feyy.Dev | Web Development by ${profile.name}`
+const siteDescription =
+  'Feyy.Dev builds fast, responsive websites and web apps for small businesses and personal brands. Built by Fitra Pradipta in Indonesia.'
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
-  title: `${profile.name} | Portfolio`,
-  description: `${profile.name} is a web developer in Indonesia. Explore selected work and get in touch about your website project.`,
-  keywords: ['Fitra Pradipta', 'software developer', 'full-stack developer', 'PPLG', 'Indonesia'],
+  metadataBase: new URL(siteUrl),
+  title: siteTitle,
+  description: siteDescription,
+  keywords: [
+    'Feyy.Dev',
+    'Fitra Pradipta',
+    'web developer',
+    'website development',
+    'jasa pembuatan website',
+    'Next.js',
+    'Indonesia',
+  ],
   authors: [{ name: profile.name }],
+  alternates: { canonical: '/' },
   openGraph: {
-    title: `${profile.name} | Portfolio`,
-    description: 'Software Developer and PPLG student building accessible web experiences.',
+    title: siteTitle,
+    description: siteDescription,
     type: 'website',
+    url: '/',
     siteName: 'Feyy.Dev',
     locale: 'en_US',
     images: [{ url: '/me.png', width: 300, height: 300, alt: profile.name }],
   },
   twitter: {
     card: 'summary',
-    title: `${profile.name} | Portfolio`,
-    description: 'Software Developer and PPLG student from Indonesia.',
+    title: siteTitle,
+    description: siteDescription,
   },
   icons: {
     icon: '/favicon.svg',
@@ -81,6 +104,10 @@ export default function RootLayout({
           <MusicProvider>
             <LoadingScreenWrapper>
               <AmbientBackground />
+              <TargetCursor
+                targetSelector="a, button, [role=&quot;button&quot;], .cursor-target"
+                cursorColor="var(--gold)"
+              />
               <a className="skip-link" href="#main-content">
                 Skip to content
               </a>
@@ -94,19 +121,8 @@ export default function RootLayout({
                 {children}
                 <NextPageLink />
               </main>
-              <footer className="border-t border-line py-6">
-                <div className="mx-auto flex max-w-6xl items-center justify-between px-5 md:px-8">
-                  <p className="font-mono text-xs text-muted">
-                    Designed &amp; built by{' '}
-                    <span className="text-gold">{profile.name}</span> ·{' '}
-                    {new Date().getFullYear()}
-                  </p>
-                  <p className="font-mono text-xs text-muted">v2.0.0</p>
-                </div>
-              </footer>
               <Settings />
               <RandomMusicPlayer />
-              <CommandPalette />
               <GithubStar />
               <PageTransitions />
             </LoadingScreenWrapper>

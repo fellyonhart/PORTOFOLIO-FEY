@@ -90,7 +90,7 @@ export default function RandomMusicPlayer() {
   }
 
   return (
-    <div className="fixed bottom-4 right-3 z-40 flex max-w-[calc(100vw-1.5rem)] items-center justify-end gap-1 sm:bottom-6 sm:right-6 sm:gap-2 md:bottom-40 md:right-16">
+    <div className="fixed bottom-4 right-3 z-40 flex max-w-[calc(100vw-1.5rem)] items-center justify-end gap-1 sm:bottom-6 sm:right-6 sm:gap-2 md:bottom-6 md:right-6">
       <audio
         ref={audioRef}
         preload="none"

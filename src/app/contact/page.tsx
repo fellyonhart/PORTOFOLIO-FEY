@@ -4,11 +4,12 @@ import SocialIcon from '@/components/common/SocialIcon'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Contact | Fitra Pradipta',
-  description: 'Contact Fitra Pradipta for development opportunities and collaborations.',
+  title: 'Contact | Feyy.Dev',
+  description:
+    'Start a website or web app project with Feyy.Dev, or reach out for collaborations.',
   openGraph: {
-    title: 'Contact Fitra Pradipta',
-    description: 'Open to opportunities and collaborations.',
+    title: 'Contact Feyy.Dev',
+    description: 'Tell me about your website or web app project.',
   },
 }
 
@@ -24,20 +25,22 @@ export default function Contact() {
       <h1 className="mb-5 text-3xl font-bold text-ink md:text-5xl">
         {profile.headings.contact}
       </h1>
+      <p className="mb-4 text-sm leading-relaxed text-muted md:text-base">
+        Have a website or web app in mind? Tell me what you need, who it’s for,
+        and when you’d like it live. I’ll reply with next steps and a quote.
+      </p>
       <p className="mb-10 text-sm leading-relaxed text-muted md:text-base">
-        Looking for a developer to build or improve your website? I&apos;m open
-        to freelance projects and collaborations. Tell me what you have in mind
-        and I&apos;ll get back to you.
+        I’m also open to collaborations and other opportunities.
       </p>
 
-      {/* Say Hello CTA */}
+      {/* Start a project CTA */}
       {email && (
         <a
-          href={`mailto:${email}`}
+          href={`mailto:${email}?subject=${encodeURIComponent('Project inquiry')}`}
           className="mb-14 inline-flex items-center gap-3 rounded border border-ice bg-ice px-6 py-3 font-mono text-sm font-bold text-bg transition-all hover:bg-transparent hover:text-ice"
         >
           <i className="fa-solid fa-paper-plane" />
-          Say Hello
+          Start a project
         </a>
       )}
 

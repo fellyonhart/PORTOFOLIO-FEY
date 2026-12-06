@@ -9,7 +9,7 @@ export const skills: Skill[] = [
   { name: 'NextJS' },
   { name: 'Express' },
   { name: 'NodeJS' },
-  { name: 'Tailwinds' },
+  { name: 'Tailwind' },
   { name: 'Compose' },
   { name: 'Framer' },
   { name: 'GSAP' },

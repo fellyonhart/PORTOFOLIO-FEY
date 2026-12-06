@@ -115,7 +115,7 @@ export default function LyricsTicker() {
     : error
       ? 'Lirik belum dapat dimuat'
       : !lyrics
-        ? 'Lirik belum tersedia untuk lagu ini'
+        ? (isReady && track ? 'Lirik belum tersedia untuk lagu ini' : '♫')
         : lyrics.syncedLyrics
           ? syncedLine || '♫'
           : plainCurrentLine || 'Lirik tidak ditemukan'
